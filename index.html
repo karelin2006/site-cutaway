@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Палата №6</title>
+  
+  <link rel="manifest" href="images/site.webmanifest">
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <link id="theme-link" rel="stylesheet" href="style-spring.css">
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  
+  <style>
+    /* Базовые критические стили */
+    .hidden { display: none !important; }
+    .admin-btns { display: flex; gap: 10px; margin-top: 10px; padding: 5px; border-top: 1px dashed #555; }
+    .delete-btn { color: #ff4444 !important; border: 1px solid #ff4444 !important; background: none; cursor: pointer; padding: 5px; }
+    .edit-btn { color: #00ff00 !important; border: 1px solid #00ff00 !important; background: none; cursor: pointer; padding: 5px; }
+    
+    .theme-selector select { margin-left: 5px; font-family: monospace; background: #1a1a1a; color: #00ff00; border: 1px solid #333; }
+    body { margin: 0; padding: 0; overflow-x: hidden; }
+    .container { max-width: 800px; margin: 0 auto; padding: 20px; box-sizing: border-box; }
+    
+    #snow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+    }
+
+    .auth-modal {
+      position: fixed;
+      bottom: -100%;
+      left: 0;
+      width: 100%;
+      transition: bottom 0.3s ease-in-out;
+      z-index: 2000;
+    }
+    .auth-modal.active { bottom: 0; }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <div class="theme-selector" style="position: fixed; top: 10px; right: 10px; z-index: 1000;">
+    <label for="theme" style="font-family: monospace; font-size: 14px;">🎨</label>
+    <select id="theme" onchange="changeTheme(this.value)">
+      <option value="default">Стандартная</option>
+      <option value="christmas">Зимняя 🎄</option>
+      <option value="wabi-sabi">Осенняя 🍂</option>
+      <option value="spring">Весенняя 🌱</option>
+    </select>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1 class="main-title">Микроблог гусиной шизофрении</h1>
+      <p class="subtitle">Мысли в цифровой пустоте...</p>
+    </header>
+
+    <main>
+      <button class="toggle-form-btn" id="show-form-btn" style="display:none;" onclick="toggleForm()">➕ Написать бред</button>
+
+      <div id="add-post-form-container" class="form-container" style="display:none; margin-bottom: 20px;">
+        <form id="add-post-form">
+          <textarea id="post-content" style="width:100%; min-height:100px;" placeholder="О чем кричит гусь?" required></textarea>
+          <input type="text" id="post-image" style="width:100%; margin: 10px 0;" placeholder="URL картинки (необязательно)">
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="submit-btn">Опубликовать</button>
+            <button type="button" class="cancel-btn" onclick="toggleForm()">Отмена</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="posts-container">Загрузка реальности...</div>
+    </main>
+
+    <footer>
+      <p>© <span id="year"></span> ГУСИНАЯ ШИЗА | <a onclick="openAuthModal()" style="cursor: pointer; text-decoration: underline;">ВХОД</a></p>
+    </footer>
+  </div>
+
+  <div id="auth-modal" class="auth-modal">
+    <div class="auth-modal-content" style="background: #333344; padding: 20px; border-top: 4px solid #00ff00; max-width: 400px; margin: 0 auto;">
+      <button class="auth-close-btn" onclick="closeAuthModal()" style="float:right; background:none; border:none; color:#ff00ff; cursor:pointer;">×</button>
+      <h2 style="color:#00ff00; font-family:monospace;">Вход в шизофрению</h2>
+      <input type="password" id="admin-password" class="auth-input" style="width:100%; padding:10px; margin: 10px 0;" placeholder="Пароль">
+      <button class="auth-btn" onclick="handleAuthSubmit()" style="width:100%; padding:10px; cursor:pointer;">Войти</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://vnioyuumzekeivmgezfb.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuaW95dXVtemVrZWl2bWdlemZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNjM3ODAsImV4cCI6MjA4NzczOTc4MH0.1hNHLNq4rfsYupzTmn0pwvxukPRd0sn5gtfsoH3uSIo';
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const isAdmin = () => localStorage.getItem('goose_admin') === 'true';
+
+    // =============== СНЕГ ===============
+    let snowAnimationFrame, snowCanvas, snowCtx, snowFlakes = [], snowEnabled = false;
+
+    function initSnow(enable) {
+      const canvas = document.getElementById('snow');
+      if (!canvas) return;
+      snowCanvas = canvas;
+      if (!enable) {
+        canvas.style.display = 'none';
+        snowEnabled = false;
+        if (snowAnimationFrame) cancelAnimationFrame(snowAnimationFrame);
+        return;
+      }
+      canvas.style.display = 'block';
+      snowEnabled = true;
+      snowCtx = canvas.getContext('2d');
+      snowFlakes = [];
+      const width = canvas.width = window.innerWidth;
+      const height = canvas.height = window.innerHeight;
+      const flakeCount = width < 768 ? 60 : 120;
+      for (let i = 0; i < flakeCount; i++) {
+        snowFlakes.push({ x: Math.random() * width, y: Math.random() * height, vY: Math.random() * 1.5 + 0.5, vX: Math.random() * 0.5 - 0.25, r: Math.random() * 2 + 1, a: Math.random() * 0.6 + 0.2 });
+      }
+      drawSnow();
+    }
+
+    function drawSnow() {
+      if (!snowEnabled) return;
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCtx.fillStyle = "rgba(255, 255, 255, 0.8)";
+      for (let flake of snowFlakes) {
+        flake.y += flake.vY; flake.x += flake.vX;
+        if (flake.y >= snowCanvas.height) flake.y = 0;
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fill();
+      }
+      snowAnimationFrame = requestAnimationFrame(drawSnow);
+    }
+
+    // =============== ТЕМЫ ===============
+    function changeTheme(theme) {
+      const link = document.getElementById('theme-link');
+      const themeMap = { 'default': 'style.css', 'christmas': 'style-christmas.css', 'wabi-sabi': 'style-wabi-sabi.css', 'spring': 'style-spring.css' };
+      link.href = themeMap[theme] || 'style.css';
+      localStorage.setItem('theme', theme);
+      initSnow(theme === 'christmas');
+    }
+
+    // =============== ЗАГРУЗКА ПОСТОВ ===============
+    async function loadPosts() {
+      const container = document.getElementById('posts-container');
+      try {
+        const { data: posts, error } = await _supabase.from('posts').select('*').order('id', { ascending: false });
+        if (error) throw error;
+        if (!posts || posts.length === 0) { container.innerHTML = '<div class="post">В блоге пока пусто...</div>'; return; }
+
+        container.innerHTML = posts.map(post => `
+          <article class="post">
+            <div class="post-header">
+              <span class="post-date">${new Date(post.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            </div>
+            <div class="post-flex-container">
+              <div class="text-column">
+                <div class="post-content">${post.content.replace(/\n/g, '<br>')}</div>
+              </div>
+              ${post.image ? `<div class="image-column"><img src="${post.image}" loading="lazy" style="max-width:100%; border-radius:8px; margin-top:10px;"></div>` : ''}
+            </div>
+            ${isAdmin() ? `
+              <div class="admin-btns">
+                <button class="edit-btn" onclick="editPost(${post.id})">Править</button>
+                <button class="delete-btn" onclick="deletePost(${post.id})">Удалить</button>
+              </div>` : ''}
+          </article>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="post">❌ Ошибка: ${err.message}</div>`;
+      }
+    }
+
+    // =============== АДМИН ПАНЕЛЬ ===============
+    function toggleForm() {
+      const el = document.getElementById('add-post-form-container');
+      const btn = document.getElementById('show-form-btn');
+      const isHidden = el.style.display === 'none';
+      el.style.display = isHidden ? 'block' : 'none';
+      btn.textContent = isHidden ? '❌ отмена' : '➕ Написать бред';
+    }
+
+    function openAuthModal() {
+      if (isAdmin()) {
+        if(confirm("Выйти из режима админа?")) {
+          localStorage.removeItem('goose_admin');
+          location.reload();
+        }
+      } else {
+        document.getElementById('auth-modal').classList.add('active');
+        document.getElementById('admin-panel').classList.remove('hidden');
+      }
+    }
+
+    function closeAuthModal() { document.getElementById('auth-modal').classList.remove('active'); }
+
+    function handleAuthSubmit() {
+      if (document.getElementById('admin-password').value === 'schizo1488') {
+        localStorage.setItem('goose_admin', 'true');
+        location.reload();
+      } else {
+        alert('Неверный пароль!');
+      }
+    }
+
+    document.getElementById('add-post-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const content = document.getElementById('post-content').value;
+      const image = document.getElementById('post-image').value;
+      const { error } = await _supabase.from('posts').insert([{ content, image: image || null, author: 'админ' }]);
+      if (error) alert('Ошибка!'); else { location.reload(); }
+    });
+
+    async function deletePost(id) { if (confirm('Удалить?')) { await _supabase.from('posts').delete().eq('id', id); loadPosts(); } }
+    
+    async function editPost(id) {
+      const { data } = await _supabase.from('posts').select('content').eq('id', id).single();
+      const n = prompt('Текст:', data.content);
+      if (n) { await _supabase.from('posts').update({ content: n }).eq('id', id); loadPosts(); }
+    }
+
+    window.onload = function() {
+      document.getElementById('year').innerText = new Date().getFullYear();
+      
+      const savedTheme = localStorage.getItem('theme') || 'spring'; 
+      document.getElementById('theme').value = savedTheme;
+      changeTheme(savedTheme);
+      
+      if (isAdmin()) {
+          document.getElementById('show-form-btn').style.display = 'block';
+          document.getElementById('admin-panel').classList.remove('hidden');
+      }
+      loadPosts();
+
+      // РЕГИСТРАЦИЯ SERVICE WORKER (PWA)
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(reg => console.log('SW зарегистрирован!', reg))
+          .catch(err => console.log('SW ошибка:', err));
+      }
+    };
+  </script>
+</body>
+</html>

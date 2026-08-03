@@ -1,0 +1,119 @@
+/* style-spring.css */
+:root {
+    --bg-color: #f0f7ee;          /* Цвет талого снега и светлого неба */
+    --container-bg: #ffffff;      /* Чистый белый для блоков */
+    --accent-green: #7ebc59;      /* Цвет молодой травы */
+    --flower-pink: #f4b0c7;       /* Цвет сакуры/яблони */
+    --text-color: #2d3e2d;        /* Глубокий хвойный для текста */
+    --border-style: 2px solid #e2f0d9;
+    --shadow: 8px 8px 0px #d5e8d4; /* «Жирная» весенняя тень */
+}
+
+/* Класс для скрытия панели управления */
+.hidden {
+    display: none !important;
+}
+
+/* В самый конец style-spring.css */
+.theme-selector.hidden {
+    display: none !important;
+}
+
+body {
+    background-color: var(--bg-color);
+    background-image: radial-gradient(#7ebc5933 1px, transparent 1px);
+    background-size: 20px 20px; /* Легкая точка, как пыльца в воздухе */
+    color: var(--text-color);
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.container {
+    background: var(--container-bg);
+    border: 3px solid var(--accent-green);
+    box-shadow: var(--shadow);
+    margin-top: 50px;
+    border-radius: 15px;
+}
+
+.main-title {
+    color: var(--accent-green);
+    text-shadow: 2px 2px 0px var(--flower-pink);
+    text-transform: uppercase;
+    letter-spacing: -1px;
+}
+
+.post {
+    border-left: 5px solid var(--flower-pink);
+    background: #fdfdfd;
+    margin-bottom: 25px;
+    padding: 15px;
+    transition: transform 0.2s;
+}
+
+.post:hover {
+    transform: rotate(1deg); /* Эффект легкого ветерка */
+}
+
+.post-date {
+    background: var(--accent-green);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+
+.post-content {
+    line-height: 1.6;
+}
+
+/* Кнопки */
+button, .submit-btn {
+    background: var(--flower-pink);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #d88da5;
+}
+
+button:active {
+    box-shadow: none;
+    transform: translateY(4px);
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+    .container {
+        margin-top: 20px;       /* Уменьшаем отступ сверху */
+        margin-left: 10px;      /* Добавляем боковые зазоры, чтобы тень не резалась */
+        margin-right: 10px;
+        padding: 15px;          /* Чуть меньше внутренних полей */
+        box-shadow: 4px 4px 0px var(--shadow); /* Уменьшаем тень, чтобы не «тяжелела» */
+    }
+
+    .main-title {
+        font-size: 1.5rem;      /* Уменьшаем заголовок, чтобы не переносился криво */
+    }
+
+    .post {
+        padding: 12px;          /* Больше места для текста */
+        margin-bottom: 15px;    /* Площадь экрана ограничена */
+    }
+
+    .post-flex-container {
+        flex-direction: column; /* Изображение всегда под текстом (как в основной теме) */
+    }
+
+    .image-column img {
+        border-width: 2px;      /* Тоньше рамка у картинок */
+    }
+}
+
+
+
+/* Скроллбар в весенних тонах */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-color); }
+::-webkit-scrollbar-thumb { background: var(--accent-green); border-radius: 10px; }

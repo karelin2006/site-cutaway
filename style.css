@@ -1,0 +1,438 @@
+/* Базовые настройки: Тяжелый, перегруженный фон */
+body {
+    background-color: #22222e; /* Глубокий, почти черный, с легким синим оттенком */
+    color: #f0f0f0;           /* Бледный текст */
+    font-family: 'Times New Roman', serif; 
+    line-height: 1.5;
+    font-size: 16px;
+    margin: 0;
+    padding: 0;
+}
+
+/* Контейнер: Слегка смещенный центр */
+.container {
+    max-width: 680px; 
+    margin: 30px auto; 
+    padding: 0 15px;
+}
+
+/* Шапка сайта */
+header {
+    text-align: left; 
+    padding: 20px 10px;
+    background-color: #1a1a1a;
+    border-top: 5px solid #ff00ff;
+    border-left: 2px dashed #00ff00;
+    margin-bottom: 30px;
+    box-shadow: 5px 5px 0px #333;
+}
+
+header h1 {
+    font-family: monospace; 
+    color: #00ff00;
+    margin: 0 0 5px 0;
+    font-size: 2.2rem; 
+    font-weight: 900;
+}
+
+header p {
+    color: #a0a0a0;
+    font-size: 1rem;
+    font-style: normal;
+    text-decoration: line-through;
+}
+
+/* Карточка поста */
+.post {
+    background-color: #333344;
+    border-top: 4px double #00ff00;
+    border-bottom: 1px solid #ff00ff;
+    border-right: 8px groove #222;
+    border-left: none;
+    border-radius: 0; 
+    margin-bottom: 35px;
+    padding: 20px 25px 25px 20px; 
+    box-shadow: -7px 7px 0px rgba(0, 0, 0, 0.4); 
+}
+
+.post-header {
+    border-bottom: 3px dotted #ff00ff;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.post-date {
+    color: #00ff00;
+    font-family: 'Verdana', sans-serif; 
+    font-size: 0.9rem;
+    font-weight: bold;
+    letter-spacing: 2px; 
+    text-transform: lowercase; 
+}
+
+/* Текст поста */
+.post-content p {
+    margin-top: 0;
+    margin-bottom: 8px; 
+    font-family: 'Arial', sans-serif; 
+}
+
+/* --- ОБНОВЛЁННЫЕ СТИЛИ ДЛЯ КОЛОНОК --- */
+/* Теперь изображение всегда под текстом и растягивается на 100% */
+
+.post-flex-container {
+    display: flex;
+    flex-direction: column; /* всегда вертикально */
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.text-column {
+    order: 1;
+    width: 100%;
+}
+
+.image-column {
+    order: 2;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.image-column img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 3px solid #ff00ff;
+    border-radius: 0;
+    margin: 0;
+}
+
+/* Убираем старые медиазапросы — не нужны */
+@media (max-width: 600px) {
+    .post-flex-container {
+        flex-direction: column;
+    }
+}
+
+/* Изображения внутри постов (если без flex-контейнера) */
+.post-content img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 15px 0;
+    border-radius: 0; 
+    border: 3px solid #ff00ff;
+}
+
+/* Подвал сайта */
+footer {
+    text-align: right; 
+    padding: 10px 15px;
+    margin-top: 20px;
+    border-top: 10px solid #00ff00;
+    color: #999;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+/* Кнопка для показа формы */
+.toggle-form-btn {
+    background: #333344;
+    color: #00ff00;
+    padding: 12px 24px;
+    border: 4px double #00ff00;
+    border-bottom: 1px solid #ff00ff;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    text-transform: lowercase;
+    letter-spacing: 1px;
+}
+
+.toggle-form-btn:hover {
+    background: #444455;
+    border-color: #ff00ff;
+}
+
+/* Секция добавления поста */
+.add-post-section {
+    background: #333344;
+    border-top: 4px double #00ff00;
+    border-bottom: 1px solid #ff00ff;
+    border-right: 8px groove #222;
+    border-left: none;
+    padding: 20px 25px 25px 20px;
+    margin-bottom: 35px;
+    box-shadow: -7px 7px 0px rgba(0, 0, 0, 0.4);
+}
+
+.add-post-section h2 {
+    color: #00ff00;
+    font-family: monospace;
+    border-bottom: 3px dotted #ff00ff;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    text-transform: lowercase;
+}
+
+.add-post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    color: #00ff00;
+    font-family: 'Verdana', sans-serif;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+    text-transform: lowercase;
+    letter-spacing: 1px;
+}
+
+.form-input, .form-textarea {
+    background: #22222e;
+    color: #f0f0f0;
+    padding: 10px;
+    border: 2px solid #ff00ff;
+    font-family: 'Arial', sans-serif;
+    font-size: 14px;
+}
+
+.form-input:focus, .form-textarea:focus {
+    border-color: #00ff00;
+    outline: none;
+}
+
+.form-textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.submit-btn {
+    background: #333344;
+    color: #00ff00;
+    padding: 12px 24px;
+    border: 4px double #00ff00;
+    border-bottom: 1px solid #ff00ff;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: 1rem;
+    align-self: flex-start;
+    text-transform: lowercase;
+    letter-spacing: 1px;
+}
+
+.submit-btn:hover {
+    border-color: #ff00ff;
+    background: #444455;
+}
+
+.hidden {
+    display: none;
+}
+
+.delete-btn {
+    background: #333344;
+    color: #ff00ff;
+    border: 2px solid #ff00ff;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: 'Verdana', sans-serif;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    text-transform: lowercase;
+}
+
+.delete-btn:hover {
+    background: #ff00ff;
+    color: #22222e;
+}
+
+.form-hint {
+    color: #a0a0a0;
+    font-size: 0.8rem;
+    font-style: italic;
+    margin-top: 5px;
+}
+
+/* Авторизация */
+.auth-section {
+    background: #333344;
+    border-top: 4px double #00ff00;
+    border-bottom: 1px solid #ff00ff;
+    border-right: 8px groove #222;
+    border-left: none;
+    padding: 20px 25px 25px 20px;
+    margin-bottom: 35px;
+    box-shadow: -7px 7px 0px rgba(0, 0, 0, 0.4);
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.auth-section h2 {
+    color: #00ff00;
+    font-family: monospace;
+    border-bottom: 3px dotted #ff00ff;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    text-transform: lowercase;
+    text-align: center;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-input {
+    background: #22222e;
+    color: #f0f0f0;
+    padding: 10px;
+    border: 2px solid #ff00ff;
+    font-family: 'Arial', sans-serif;
+    font-size: 14px;
+}
+
+.auth-input:focus {
+    border-color: #00ff00;
+    outline: none;
+}
+
+.auth-btn {
+    background: #333344;
+    color: #00ff00;
+    padding: 12px 24px;
+    border: 4px double #00ff00;
+    border-bottom: 1px solid #ff00ff;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: 1rem;
+    text-transform: lowercase;
+    letter-spacing: 1px;
+}
+
+.auth-btn:hover {
+    border-color: #ff00ff;
+    background: #444455;
+}
+
+.logout-btn {
+    background: #333344;
+    color: #ff00ff;
+    border: 2px solid #ff00ff;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-family: 'Verdana', sans-serif;
+    font-size: 0.8rem;
+    margin-left: 20px;
+    text-transform: lowercase;
+}
+
+.logout-btn:hover {
+    background: #ff00ff;
+    color: #22222e;
+}
+
+.user-info {
+    text-align: right;
+    color: #00ff00;
+    font-family: monospace;
+    margin-bottom: 20px;
+    padding: 10px;
+    border-bottom: 1px dotted #ff00ff;
+}
+
+/* Модальное окно авторизации */
+.auth-modal {
+    position: fixed;
+    bottom: -100%;
+    left: 0;
+    width: 100%;
+    background: #333344;
+    border-top: 4px double #00ff00;
+    padding: 20px;
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.5);
+    transition: bottom 0.3s ease-in-out;
+    z-index: 1000;
+}
+
+.auth-modal.active {
+    bottom: 0;
+}
+
+.auth-modal-content {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.auth-modal h2 {
+    color: #00ff00;
+    font-family: monospace;
+    border-bottom: 3px dotted #ff00ff;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    text-transform: lowercase;
+    text-align: center;
+}
+
+.auth-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: #ff00ff;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.auth-close-btn:hover {
+    color: #00ff00;
+}
+
+.auth-link {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.auth-link:hover {
+    transform: scale(1.1);
+}
+
+/* Состояния загрузки и ошибок */
+.loading, .no-posts, .error {
+    text-align: center;
+    padding: 40px;
+    color: #a0a0a0;
+    font-style: italic;
+}
+
+.error {
+    color: #ff4444;
+}
+
+.retry-btn {
+    background: #333344;
+    color: #00ff00;
+    border: 2px solid #ff00ff;
+    padding: 8px 16px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-family: 'Verdana', sans-serif;
+}
+
+.retry-btn:hover {
+    background: #ff00ff;
+    color: #22222e;
+}
